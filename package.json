@@ -1,0 +1,39 @@
+{
+  "name": "jp-station-resolver",
+  "version": "0.1.0",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "description": "Resolve Japanese station names and disambiguate candidates — offline, no API keys.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "keywords": [
+    "japan",
+    "typescript",
+    "railway",
+    "offline",
+    "station",
+    "japanese"
+  ],
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "README.ja.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs && tsc --noEmit --strict --target es2022 --module nodenext example/main.ts",
+    "demo": "npm run build && node tool/demo.mjs",
+    "prepack": "npm run build"
+  }
+}
