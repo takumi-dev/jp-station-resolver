@@ -1,4 +1,4 @@
-import { stationData } from './station-data.js';
+import { stationData } from '@takumi_dev/jp-station-data';
 export interface StationLine {
   operator: string;
   name: string;

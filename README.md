@@ -1,21 +1,48 @@
 # jp-station-resolver
 
+Use prefecture or line information to match a station name to an ID and coordinates. Keep ambiguous matches for review. Works offline in TypeScript without an API key.
+
 [日本語](README.ja.md) · [Demo](docs/index.html) · [Example](example/main.ts) · [Data](NOTICE.md)
 
-Resolve Japanese station names and disambiguate candidates. TypeScript, offline, no runtime dependencies or API keys.
+## Example · Identify which Fuchu station a commuter means
+
+Search for 府中駅, then add 京王線 to narrow four matches to the one in Tokyo.
 
 ## Quick start
 
-Open docs/index.html directly in a browser. For a local install, run npm ci and npm pack in the repository, then install the archive from your application.
+The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-station-data` automatically.
 
 ```sh
-npm install /path/to/jp-station-resolver-0.1.0.tgz
+npm install /path/to/jp-station-resolver-0.1.0.tgz /path/to/takumi_dev-jp-station-data-0.1.0.tgz
 ```
+
+Use the line from the commute form to disambiguate the station. Save the ID only when there is a unique match.
 
 ```ts
 import { resolveStation } from 'jp-station-resolver';
 
-console.log(resolveStation('京王線 府中駅'));
+const commute = { name: '府中駅', line: '京王線' };
+const result = resolveStation(commute.name, { line: commute.line });
+const stationId = result.station?.id ?? null;
+const choices = result.candidates.map(s => s.prefecture + ' ' + s.name);
+console.log(stationId ? result.station?.prefecture : choices.join(' / ') || '該当なし'); // => 東京都
+```
+
+## Disambiguate names by prefecture
+
+`stations()` returns the bundled stations. Each has an `id`, `name`, `lat`, `lng` and `lines`. `kana` and `roman` are optional. `prefectureMethod` distinguishes polygon containment (`polygon`) from nearest-area assignment (`nearest`).
+
+Use `includesStation(station, filter)` for a station and `matchesLine(line, filter)` for a single line. When both `operator` and `line` are specified, the same line must match both.
+
+`normalizeName` normalizes full-width alphanumerics, lowercases Latin letters and converts katakana to hiragana. Omitting the prefecture makes `status` ambiguous and `station` null. Offer the `candidates` for selection.
+
+Save the following block as `example.mts` in your app and run `node example.mts` with Node.js 22.18 or later. The last comment shows the expected output.
+
+```ts
+import { resolveStation } from 'jp-station-resolver';
+
+const result = resolveStation('府中駅', { prefecture: '東京都' });
+console.log(result.status, result.station?.name); // => resolved 府中
 ```
 
 ## Options
@@ -28,7 +55,11 @@ console.log(resolveStation('京王線 府中駅'));
 
 Matching is deterministic, including width, script and common operator variants. Misspellings and informal service names are not generally inferred. Review candidates before joining records.
 
+広島駅 is itself a tram stop name. For JR Hiroshima, use `resolveStation("広島駅", { operator: "JR" })` to disambiguate.
+
 ## Development
+
+Before the initial release, run `npm pack` in the data repository and seed the npm cache with `npm cache add /path/to/takumi_dev-jp-station-data-0.1.0.tgz` before running the following commands.
 
 ```sh
 npm ci

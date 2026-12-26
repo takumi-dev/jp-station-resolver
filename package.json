@@ -31,9 +31,12 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node tool/clean-data.mjs && tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs && tsc --noEmit --strict --target es2022 --module nodenext example/main.ts",
     "demo": "npm run build && node tool/demo.mjs",
     "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@takumi_dev/jp-station-data": "0.1.0"
   }
 }

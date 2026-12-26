@@ -3,7 +3,7 @@ const read = (p) => readFileSync(p, 'utf8');
 const modules = JSON.parse(read('tool/modules.json'));
 const code = modules
   .map((name) =>
-    read('dist/' + name + '.js')
+    read(name === 'station-data' ? new URL(import.meta.resolve('@takumi_dev/jp-station-data')) : 'dist/' + name + '.js')
       .replace(/^import .*$/gm, '')
       .replace(/^export \{.*$/gm, '')
       .replace(/^export /gm, ''),

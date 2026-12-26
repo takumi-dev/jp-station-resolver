@@ -4,8 +4,12 @@
 <title>jp-station-resolver · 同名の駅を見分ける</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#122e36;font:16px/1.6 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(15px,4vw,52px)}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font:bold 14px monospace;color:#03675f}header b{padding:8px;background:#07685e;color:white;border-radius:7px}header small{margin-left:auto}h1{font-size:clamp(25px,5vw,38px);letter-spacing:-.04em;margin:34px 0 10px}p{margin:8px 0 24px;color:#526368}section{background:white;border:1px solid #d6e0dc;border-radius:16px;padding:clamp(13px,3vw,28px)}form,#mount>div{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label,#mount{flex:1 1 155px;font-size:13px;font-weight:bold;color:#486169}#mount{flex-basis:100%}label:has(textarea){flex-basis:100%}button,input,select,textarea{font:16px/1.4 system-ui;color:#132c33;min-height:46px;padding:10px;border:1px solid #afc3c1;border-radius:8px;background:#fff;min-width:0;max-width:100%}input,textarea,label select{width:100%;display:block;margin-top:6px}select{flex:1 1 140px}button{background:#07685e;color:white;font-weight:bold;cursor:pointer;padding-inline:22px;border:none}button:hover{background:#04534d}#rows{margin:20px 0}article{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:12px 0;border-bottom:1px solid #e1eae7}article span{font-size:14px;color:#506467}article strong{margin-left:auto;color:#007369}summary{cursor:pointer;color:#426063}pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f5;padding:18px;border-radius:9px;font:13px/1.6 monospace;max-height:360px}footer{margin:22px 0;font-size:13px}ul{padding:0;margin:0;width:100%;max-height:210px;overflow:auto}li{cursor:pointer;list-style:none;padding:8px}li[aria-selected=true],li:hover{background:#d6f4ee}svg{display:block;width:100%;background:#f7faf9;border-radius:12px;margin-top:20px}#error{color:#aa3a25}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
 </style>
-<main><header><b>02</b> jp-station-resolver <small>OFFLINE  /  NO API KEY</small></header><h1>同名の駅を見分ける</h1><p>「府中駅」だけで検索した後、「京王線 府中駅」「府中駅（広島県）」も試せます。</p><section><form><label>駅名<input id="q" value="府中駅"></label><label>都道府県（任意）<input id="pref" placeholder="東京都"></label><button>実行する</button></form><div id="error" role="alert"></div><div id="graphic"></div><div id="rows" aria-live="polite"></div><details><summary>JSON を見る</summary><pre id="result"></pre></details></section>
+<main><header><b>02</b> jp-station-resolver <small>オフライン · APIキー不要</small></header><h1>駅名を駅データと照合する</h1>
+<p class="purpose">入力された駅名を都道府県や路線と照合して、駅のIDや座標を取得します。同じ名前の駅が複数ある場合は、候補を残して確認できます。</p>
+<h2 class="use-case">使用例　通勤経路の「府中駅」を路線名で特定する</h2>
+<p>「府中駅」には東京、京都、広島、徳島の4つの候補があります。路線名に「京王線」を加えると、東京の府中駅に絞り込めます。</p><section><form><label>駅名<input id="q" value="府中駅"></label><label>都道府県（任意）<input id="pref" placeholder="東京都"></label><button>候補を検索</button><button type="button" id="try">京王線で絞る</button><button type="reset">初期値に戻す</button></form><div id="error" role="alert"></div><div id="graphic"></div><div id="rows" aria-live="polite"></div><button type="button" id="copy">結果のJSONをコピー</button> <span role="status" id="message"></span><details><summary>JSON を見る</summary><pre id="result"></pre></details></section>
 <footer>国土交通省「国土数値情報（鉄道データ）」2025年度版を加工 · CC BY 4.0<details><summary>出典・利用条件</summary><pre># Attribution / 出典
 MIT License applies to code. Retain this notice with the data.
 国土交通省「国土数値情報（鉄道データ）」2025年度版を加工して作成。
@@ -94,7 +98,7 @@ function normalizeName(name) {
 function buildDictionary({ source = stations(), aliases = {}, } = {}) {
     return source.map((s) => {
         const names = [
-            ...new Set([s.name, s.kana, s.roman, ...(aliases[s.id] ?? [])]
+            ...new Set([s.name, s.kana, s.roman, ...(Object.hasOwn(aliases, s.id) ? aliases[s.id] ?? [] : [])]
                 .filter((n) => !!n)
                 .map(normalizeName)
                 .filter(Boolean)),
@@ -183,7 +187,15 @@ function resolveStation(input, options = {}) {
 const el=id=>document.getElementById(id),val=id=>el(id).value.trim(),num=id=>val(id)===''?NaN:Number(val(id))
 const row=s=>[s.name,s.prefecture+' · '+s.lines.map(l=>l.name).join(' / '),s.roman||'']
 let widget
+el('copy').onclick=async()=>{
+ const result=el('result')
+ if(!result.textContent)return
+ try{await navigator.clipboard.writeText(result.textContent);el('message').textContent='コピーしました'}
+ catch{result.closest('details').open=true;window.getSelection().selectAllChildren(result);el('message').textContent='選択しました。Ctrl / ⌘ + C でコピー'}
+}
 function show(rows,data){
+el('message').textContent=''
+el('copy').disabled=false
 el('rows').replaceChildren()
 if(!rows.length)el('rows').textContent='該当する候補がありません'
 for(const values of rows){
@@ -195,8 +207,10 @@ function run(e){
 e?.preventDefault()
 el('error').textContent=''
 try{const r=resolveStation(val("q"),{prefecture:val("pref")});show(r.candidates.map(row),r)}
-catch(error){el('rows').replaceChildren();el('graphic').replaceChildren();el('result').textContent='';el('error').textContent=error.message}
+catch(error){el('message').textContent='';el('copy').disabled=true;el('rows').replaceChildren();el('graphic').replaceChildren();el('result').textContent='';el('error').textContent='入力内容を確認してもう一度お試しください。'}
 }
+el('try').onclick=()=>{el('q').value='京王線 府中駅';el('pref').value='';run()}
+document.querySelector('form').onreset=()=>queueMicrotask(run)
 document.querySelector('form').onsubmit=run
 run()
 })()

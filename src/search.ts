@@ -23,7 +23,7 @@ export function buildDictionary({
   return source.map((s) => {
     const names = [
       ...new Set(
-        [s.name, s.kana, s.roman, ...(aliases[s.id] ?? [])]
+        [s.name, s.kana, s.roman, ...(Object.hasOwn(aliases, s.id) ? aliases[s.id] ?? [] : [])]
           .filter((n): n is string => !!n)
           .map(normalizeName)
           .filter(Boolean),
