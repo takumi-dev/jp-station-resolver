@@ -8,6 +8,10 @@ Use prefecture or line information to match a station name to an ID and coordina
 
 Search for 府中駅, then add 京王線 to narrow four matches to the one in Tokyo.
 
+Use prefecture and line to distinguish stations with the same name. Select **スマホ幅の要約を見る** for a narrow preview of up to three results. Switch back for all fields.
+
+<img src="docs/views/compact.svg" width="360" alt="同名駅の候補 · jp-station-resolver">
+
 ## Quick start
 
 The standalone HTML demo works offline. A standalone preview archive includes the data. For a regular local build, pass both tarballs as shown below. After publication npm resolves `@takumi_dev/jp-station-data` automatically.

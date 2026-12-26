@@ -9,7 +9,8 @@ const code = modules
       .replace(/^export /gm, ''),
   )
   .join('\n');
-const template = read('tool/demo.html');
+const template = read('tool/demo.html')
+  .replace('</html>', () => '<style>#rows[hidden],#list[hidden],#results[hidden],#summary-card[hidden],#toggle-summary[hidden]{display:none!important}</style><script>' + read('tool/views.js') + '</script></html>');
 const page = template
   .replace('/* LIBRARY */', () => code.replace(/<\/script/gi, '<\\/script'))
   .replace('<!-- NOTICE -->', () =>

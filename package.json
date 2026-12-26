@@ -25,6 +25,7 @@
     "japanese"
   ],
   "files": [
+    "docs/views",
     "dist",
     "NOTICE.md",
     "README.ja.md",
