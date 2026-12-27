@@ -11,6 +11,7 @@ p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1
 <h2 class="use-case">使用例　通勤経路の「府中駅」を路線名で特定する</h2>
 <p>「府中駅」には東京、京都、広島、徳島の4つの候補があります。路線名に「京王線」を加えると、東京の府中駅に絞り込めます。</p><section><form><label>駅名<input id="q" value="府中駅"></label><label>都道府県（任意）<input id="pref" placeholder="東京都"></label><button>候補を検索</button><button type="button" id="try">京王線で絞る</button><button type="reset">初期値に戻す</button></form><div id="error" role="alert"></div><div id="graphic"></div><div id="rows" aria-live="polite"></div><button type="button" id="copy">結果のJSONをコピー</button> <span role="status" id="message"></span><details><summary>JSON を見る</summary><pre id="result"></pre></details></section>
 <footer>国土交通省「国土数値情報（鉄道データ）」2025年度版を加工 · CC BY 4.0<details><summary>出典・利用条件</summary><pre><!-- NOTICE --></pre></details></footer></main>
+<p style="text-align:center"><a href="./embed.html">CDN組み込みサンプル：入力欄への反映</a></p>
 <script>
 'use strict';
 (()=>{

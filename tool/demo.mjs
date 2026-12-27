@@ -22,3 +22,6 @@ const page = template
   );
 mkdirSync('docs', { recursive: true });
 writeFileSync('docs/index.html', page);
+
+// Versioned browser ESM: same generated code as the offline demo, explicit public exports.
+writeFileSync('docs/browser.mjs', '// Generated browser bundle. See NOTICE.md for the station data attribution.\n' + code + '\nexport { resolveStation, normalizeName, matchesLine, includesStation };\n');

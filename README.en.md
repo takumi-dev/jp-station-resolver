@@ -126,3 +126,14 @@ npm run demo
 ```
 
 Use Node 22.14+ or 24. See [contributing](CONTRIBUTING.md) and [data credits](NOTICE.md). Code is MIT.
+
+## Browser integration (CDN)
+
+[Browser form example](https://takumi-dev.github.io/jp-station-resolver/embed.html): Resolve a station name, letting the user confirm ambiguous matches. The fixed-version CDN ES module requires no npm install, API key or bundler. For local development, serve docs over HTTP and open embed.html?local=1.
+
+```html
+<script type="module">
+  import { resolveStation } from "https://cdn.jsdelivr.net/gh/takumi-dev/jp-station-resolver@v0.1.0/docs/browser.mjs";
+  // See docs/embed.html for the complete form integration.
+</script>
+```
