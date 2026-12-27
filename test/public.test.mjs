@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stations } from '@takumi_dev/jp-station-data';
 import * as a from '../dist/index.js';
+test('データ取得関数 stations はデータパッケージだけで公開する', () => {
+  assert.equal('stations' in a, false);
+});
 test('ambiguity', () => {
   assert.equal(a.resolveStation('府中駅').candidates.length, 4);
   assert.equal(a.resolveStation('府中').station, null);
@@ -11,10 +15,10 @@ test('ambiguity', () => {
   assert.equal(a.resolveStation('京王線 府中駅').station.prefecture, '東京都');
 });
 test('aliases and ranges', () => {
-  const tokyo = a.resolveStation('ＪＲ中央線「三鷹」駅').station;
-  assert.equal(tokyo.name, '三鷹');
+  const tokyo = a.resolveStation('ＪＲ中央線「国立」駅').station;
+  assert.equal(tokyo.name, '国立');
   assert.equal(
-    a.resolveStation('みたか市内', { aliases: { [tokyo.id]: ['みたか市内'] } })
+    a.resolveStation('くにたち市内', { aliases: { [tokyo.id]: ['くにたち市内'] } })
       .station.id,
     tokyo.id,
   );
@@ -27,7 +31,7 @@ test('aliases and ranges', () => {
 test('unknown and mismatched filters', () => {
   assert.equal(a.resolveStation('存在しない駅').status, 'unmatched');
   assert.equal(
-    a.resolveStation('吉祥寺', { operator: '京王電鉄', line: '中央線' })
+    a.resolveStation('新宿', { operator: '京王電鉄', line: '中央線' })
       .station,
     null,
   );
@@ -39,11 +43,11 @@ test('qualified suffix', () => {
     a.resolveStation('府中駅（広島県）').station.prefecture,
     '広島県',
   );
-  assert.equal(a.resolveStation('JR中央線 三鷹駅').station.name, '三鷹');
+  assert.equal(a.resolveStation('JR中央線 国立駅').station.name, '国立');
 });
 
 test('shared aliases stay ambiguous until a prefecture is provided', () => {
-  const source = a.stations().filter(s=>s.name==='府中');
+  const source = stations().filter(s=>s.name==='府中');
   const aliases = Object.fromEntries(source.map(s=>[s.id,['まちの玄関','まちのげんかん']]));
   const options = {source,aliases};
   const all = a.resolveStation('ﾏﾁﾉｹﾞﾝｶﾝ駅',options);
@@ -55,13 +59,13 @@ test('shared aliases stay ambiguous until a prefecture is provided', () => {
   assert.equal(a.resolveStation('まちの玄関',{source}).status,'unmatched');
 });
 test('custom station IDs do not inherit dictionary entries from Object', () => {
-  const s = {...a.stations()[0],id:'constructor'};
+  const s = {...stations()[0],id:'constructor'};
   assert.equal(a.resolveStation(s.name,{source:[s]}).station.id,s.id);
 });
 test('a single candidate outside the radius stays unmatched', () => {
-  const near = a.resolveStation('三鷹').station;
-  assert.equal(a.resolveStation('三鷹駅',{near,radiusMeters:0}).station.id,near.id);
-  assert.equal(a.resolveStation('吉祥寺駅',{near,radiusMeters:0}).status,'unmatched');
+  const near = a.resolveStation('国立').station;
+  assert.equal(a.resolveStation('国立駅',{near,radiusMeters:0}).station.id,near.id);
+  assert.equal(a.resolveStation('新宿駅',{near,radiusMeters:0}).status,'unmatched');
 });
 
 test('an explicit operator can disambiguate an official eki suffix', () => {

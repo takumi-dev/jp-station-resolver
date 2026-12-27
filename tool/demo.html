@@ -41,7 +41,12 @@ try{const r=resolveStation(val("q"),{prefecture:val("pref")});show(r.candidates.
 catch(error){el('message').textContent='';el('copy').disabled=true;el('rows').replaceChildren();el('graphic').replaceChildren();el('result').textContent='';el('error').textContent='入力内容を確認してもう一度お試しください。'}
 }
 el('try').onclick=()=>{el('q').value='京王線 府中駅';el('pref').value='';run()}
-document.querySelector('form').onreset=()=>queueMicrotask(run)
+document.querySelector('form').onreset=e=>{
+ e.preventDefault()
+ el('q').value=el('q').defaultValue
+ el('pref').value=el('pref').defaultValue
+ run()
+}
 document.querySelector('form').onsubmit=run
 run()
 })()

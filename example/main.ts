@@ -6,10 +6,9 @@ const stationId = result.station?.id ?? null;
 const choices = result.candidates.map(s => s.prefecture + ' ' + s.name);
 console.log(stationId ? result.station?.prefecture : choices.join(' / ') || '該当なし');
 
-// Aliases are keyed by the ID from the current snapshot.
-import { stations } from 'jp-station-resolver';
-const mitaka = stations().find(s => s.name === '三鷹' && s.prefecture === '東京都');
-if (mitaka) {
-  const aliases = { [mitaka.id]: ['集合場所'] };
+// 検索結果の駅IDに別名を登録する。
+const kunitachi = resolveStation('国立', { prefecture: '東京都' }).station;
+if (kunitachi) {
+  const aliases = { [kunitachi.id]: ['集合場所'] };
   console.log(resolveStation('集合場所', { aliases, prefecture: '東京都' }));
 }

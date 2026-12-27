@@ -6,12 +6,12 @@
 
 [デモ](../docs/index.html) を保存してブラウザで開くと、インストールせずに操作を確認できます。
 
-空のフォルダに [main.ts](main.ts) をコピーし、Node.js 24で次のコマンドを実行します。`/path/to/` は [日本語ガイド](../README.ja.md) の手順で作ったtgzファイルの保存先に置き換えてください。
+空のフォルダに [main.ts](main.ts) をコピーし、Node.js 24で次のコマンドを実行します。
 
 ```sh
 npm init -y
 npm pkg set type=module
-npm install /path/to/jp-station-resolver-0.1.0.tgz /path/to/takumi_dev-jp-station-data-0.1.0.tgz
+npm install jp-station-resolver
 node main.ts
 ```
 
@@ -21,4 +21,4 @@ Use prefecture or line information to match a station name to an ID and coordina
 
 Use the Keio Line on a commuter form to identify which Fuchu Station is in Tokyo.
 
-Copy [main.ts](main.ts) into an empty folder and run the commands above with Node.js 24. Replace `/path/to/` with the directory containing the package built in the [installation guide](../README.md).
+Copy [main.ts](main.ts) into an empty folder and run the commands above with Node.js 24.

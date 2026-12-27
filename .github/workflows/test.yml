@@ -14,7 +14,13 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
+      # The reviewed data tarball is also available on GitHub before npm publication.
+      - name: Cache exact shared station snapshot
+        run: |
+          curl -fsSL --retry 2 https://github.com/takumi-dev/jp-station-data/releases/download/v0.2.0/takumi_dev-jp-station-data-0.2.0.tgz -o "$RUNNER_TEMP/jp-station-data.tgz"
+          echo "33dea0d535b6c03ab5eee55877516ae46ed312f17da578bbe2c78643d02e70e5  $RUNNER_TEMP/jp-station-data.tgz" | sha256sum -c -
+          npm cache add "$RUNNER_TEMP/jp-station-data.tgz" --ignore-scripts
+      - run: npm ci --prefer-offline
       - run: npm test
       - run: npm run demo && git diff --exit-code -- docs
       - run: npm pack --dry-run

@@ -1,9 +1,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = (p) => readFileSync(p, 'utf8');
 const modules = JSON.parse(read('tool/modules.json'));
+// 単体HTMLには生成データと展開用の関数を依存順に埋め込む。
+const entry = new URL(import.meta.resolve('@takumi_dev/jp-station-data'));
 const code = modules
   .map((name) =>
-    read(name === 'station-data' ? new URL(import.meta.resolve('@takumi_dev/jp-station-data')) : 'dist/' + name + '.js')
+    (name === 'station-data'
+      ? read(new URL('./snapshot.js', entry)) + '\n' + read(entry)
+      : read('dist/' + name + '.js'))
       .replace(/^import .*$/gm, '')
       .replace(/^export \{.*$/gm, '')
       .replace(/^export /gm, ''),

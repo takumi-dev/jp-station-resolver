@@ -1,5 +1,5 @@
+import { stations } from '@takumi_dev/jp-station-data';
 import {
-  stations,
   includesStation,
   type Station,
   type StationFilter,
