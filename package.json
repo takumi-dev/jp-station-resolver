@@ -38,7 +38,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@takumi_dev/jp-station-data": "0.2.0"
+    "jp-station-data": "0.2.1"
   },
   "repository": {
     "type": "git",

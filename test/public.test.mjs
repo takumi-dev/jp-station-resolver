@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stations } from '@takumi_dev/jp-station-data';
+import { stations } from 'jp-station-data';
 import * as a from '../dist/index.js';
 test('データ取得関数 stations はデータパッケージだけで公開する', () => {
   assert.equal('stations' in a, false);

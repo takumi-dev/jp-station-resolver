@@ -1,4 +1,4 @@
-import type { Station, StationLine } from '@takumi_dev/jp-station-data';
+import type { Station, StationLine } from 'jp-station-data';
 export type { Station, StationLine };
 export interface StationFilter {
   prefecture?: string;

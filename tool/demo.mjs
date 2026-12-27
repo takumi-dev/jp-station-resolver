@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const read = (p) => readFileSync(p, 'utf8');
 const modules = JSON.parse(read('tool/modules.json'));
 // 単体HTMLには生成データと展開用の関数を依存順に埋め込む。
-const entry = new URL(import.meta.resolve('@takumi_dev/jp-station-data'));
+const entry = new URL(import.meta.resolve('jp-station-data'));
 const code = modules
   .map((name) =>
     (name === 'station-data'
